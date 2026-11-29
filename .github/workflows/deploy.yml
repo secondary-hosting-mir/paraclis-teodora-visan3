@@ -1,0 +1,58 @@
+name: Sincronizare Facebook și publicare site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"   # în fiecare oră, la minutul 17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descarcă postările de pe Facebook
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+        run: node scripts/fetch-facebook.mjs
+
+      - name: Salvează postările noi în depozit
+        run: |
+          git config user.name "facebook-sync"
+          git config user.email "facebook-sync@users.noreply.github.com"
+          git add data img/fb
+          if ! git diff --cached --quiet; then
+            git commit -m "Sincronizare postări Facebook"
+            git push
+          fi
+
+      - name: Pregătește fișierele site-ului
+        run: |
+          mkdir _site
+          cp -r index.html formular-230.html script.js styles.css img data _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

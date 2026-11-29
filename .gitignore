@@ -1,0 +1,4 @@
+﻿# Fișiere locale, nu se publică
+.claude/
+_site/
+node_modules/
