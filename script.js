@@ -1,47 +1,66 @@
-// ================= ANUNȚURI =================
-// Pentru a adăuga un anunț nou, copiați un bloc { ... } și modificați data, titlul și textul.
-// Anunțurile se afișează automat în ordinea datei.
-const ANUNTURI = [
-  {
-    data: "2027-01-10",
-    titlu: "Sfințirea paraclisului",
-    text: "Duminică, 10 ianuarie 2027, va avea loc slujba de sfințire a paraclisului „Sfânta Cuvioasă Teodora de la Sihla”, urmată de Sfânta Liturghie. Sunt așteptați toți credincioșii, ctitorii și binefăcătorii care au ajutat la ridicarea locașului.",
-    important: true
-  },
-  {
-    data: "2026-12-06",
-    titlu: "Sfântul Ierarh Nicolae",
-    text: "Sfânta Liturghie în ziua prăznuirii. Ora va fi anunțată de părintele paroh."
-  },
-  {
-    data: "2026-12-25",
-    titlu: "Nașterea Domnului",
-    text: "Programul slujbelor din perioada sărbătorilor va fi afișat la pangar și pe această pagină."
-  },
-  {
-    data: "2027-08-07",
-    titlu: "Hramul paraclisului",
-    text: "Prăznuirea Sfintei Cuvioase Teodora de la Sihla, ocrotitoarea parohiei noastre."
-  }
-];
-
+// ================= ANUNȚURI și ARTICOLE =================
+// Se scriu din panoul de administrare (Pages CMS) și ajung în data/anunturi.json și data/articole.json.
 const luni = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
 function formatData(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${luni[m - 1]} ${y}`;
+  if (!iso) return "";
+  const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
+  return d && m && y ? `${d} ${luni[m - 1]} ${y}` : "";
 }
 
 const list = document.getElementById("news-list");
-ANUNTURI.slice()
-  .sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || a.data.localeCompare(b.data))
-  .forEach(a => {
-    const el = document.createElement("article");
-    if (a.important) el.className = "news--important";
-    el.innerHTML = `<time datetime="${a.data}">${formatData(a.data)}</time><h3></h3><p></p>`;
-    el.querySelector("h3").textContent = a.titlu;
-    el.querySelector("p").textContent = a.text;
-    list.appendChild(el);
+fetch("data/anunturi.json", { cache: "no-cache" })
+  .then(r => (r.ok ? r.json() : []))
+  .catch(() => [])
+  .then(anunturi => {
+    // Anunțurile al căror eveniment a trecut de mai mult de o săptămână nu mai sunt afișate.
+    const prag = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const vizibile = anunturi.filter(a => !a.data || a.data >= prag || a.important);
+    if (!vizibile.length) {
+      list.innerHTML = `<article><h3>Nu sunt anunțuri noi</h3><p>Programul obișnuit al slujbelor este afișat mai jos.</p></article>`;
+      return;
+    }
+    vizibile
+      .sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || String(a.data).localeCompare(String(b.data)))
+      .forEach(a => {
+        const el = document.createElement("article");
+        el.className = "reveal visible" + (a.important ? " news--important" : "");
+        el.innerHTML = `<time></time><h3></h3><p></p>`;
+        el.querySelector("time").dateTime = a.data;
+        el.querySelector("time").textContent = formatData(a.data);
+        el.querySelector("h3").textContent = a.titlu;
+        el.querySelector("p").textContent = a.text;
+        list.appendChild(el);
+      });
   });
+
+const artBox = document.getElementById("articole-list");
+if (artBox) {
+  fetch("data/articole.json", { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : []))
+    .catch(() => [])
+    .then(articole => {
+      if (!articole.length) { document.getElementById("articole").hidden = true; return; }
+      articole.slice(0, 6).forEach(a => {
+        const el = document.createElement("a");
+        el.className = "artcard reveal visible";
+        el.href = `articol.html?id=${encodeURIComponent(a.id)}`;
+        if (a.imagine) {
+          const img = document.createElement("img");
+          img.src = a.imagine; img.alt = ""; img.loading = "lazy";
+          el.appendChild(img);
+        }
+        const body = document.createElement("div");
+        body.className = "artcard__body";
+        body.innerHTML = `<time></time><h3></h3><p></p><span class="artcard__more">Citește articolul →</span>`;
+        body.querySelector("time").textContent = formatData(a.data);
+        body.querySelector("h3").textContent = a.titlu;
+        const txt = a.rezumat || a.continut.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180) + "…";
+        body.querySelector("p").textContent = txt;
+        el.appendChild(body);
+        artBox.appendChild(el);
+      });
+    });
+}
 
 // ================= POSTĂRI FACEBOOK =================
 // Postările sunt descărcate automat din pagina de Facebook în data/posts.json (vezi scripts/fetch-facebook.mjs).

@@ -48,7 +48,8 @@ jobs:
       - name: Pregătește fișierele site-ului
         run: |
           mkdir _site
-          cp -r index.html formular-230.html script.js styles.css img data _site/
+          cp -r index.html articol.html formular-230.html script.js articol.js styles.css img data _site/
+          node scripts/build-content.mjs _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

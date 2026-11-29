@@ -292,3 +292,27 @@ h3 { font-size: 1.45rem; }
 .fbposts__more { margin-top: 2rem; text-align: center; }
 @media (max-width: 900px) { .fbposts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .fbposts { grid-template-columns: 1fr; } }
+
+/* ---------- articole ---------- */
+.artlist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2rem; }
+.artcard { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .2s ease; }
+.artcard:hover { transform: translateY(-3px); }
+.artcard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.artcard__body { padding: 1.3rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+.artcard__body time { color: var(--gold); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.artcard__body h3 { margin: 0; }
+.artcard__body p { margin: 0; color: var(--ink-soft); }
+.artcard__more { margin-top: auto; color: var(--gold); font-weight: 600; }
+@media (max-width: 900px) { .artlist { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .artlist { grid-template-columns: 1fr; } }
+
+.nav__links--static { display: flex !important; position: static !important; background: none !important; box-shadow: none !important; padding: 0 !important; flex-direction: row !important; }
+.article-page { padding-top: 7rem; }
+.article { max-width: 760px; }
+.article__date { color: var(--gold); font-size: .9rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.article h1 { margin: .3rem 0 1.2rem; font-family: "Cormorant Garamond", serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+.article__cover { width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+.article__body { font-size: 1.1rem; line-height: 1.7; overflow-wrap: anywhere; }
+.article__body img { max-width: 100%; height: auto; border-radius: 8px; }
+.article__body h2, .article__body h3 { margin-top: 1.6em; }
+.article__gallery { margin-top: 2rem; }

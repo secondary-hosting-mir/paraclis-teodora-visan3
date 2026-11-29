@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articol – Paraclisul „Sfânta Cuvioasă Teodora de la Sihla” – Vișan III</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="img/cruce-moldoveneasca.svg">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a href="index.html" class="brand">
+      <img class="brand__cross" src="img/cruce-moldoveneasca.svg" alt="" aria-hidden="true">
+      <span>Sf. Teodora de la Sihla<small>Paraclisul Vișan III · Bârnova</small></span>
+    </a>
+    <nav class="nav__links nav__links--static">
+      <a href="index.html#articole">← Toate articolele</a>
+    </nav>
+  </div>
+</header>
+
+<main class="section article-page">
+  <article class="wrap article" id="articol">
+    <p class="article__loading">Se încarcă articolul…</p>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>© <span id="year"></span> Parohia „Sfânta Cuvioasă Teodora de la Sihla” Vișan III · Arhiepiscopia Iașilor</p>
+    <p class="footer__small"><a href="index.html">Pagina principală</a> · <a href="https://www.facebook.com/profile.php?id=61573482935109" target="_blank" rel="noopener">Facebook</a></p>
+  </div>
+</footer>
+
+<div class="lightbox" hidden>
+  <button class="lightbox__close" aria-label="Închide">×</button>
+  <button class="lightbox__nav lightbox__prev" aria-label="Anterioara">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lightbox__nav lightbox__next" aria-label="Următoarea">›</button>
+</div>
+
+<script src="articol.js"></script>
+</body>
+</html>

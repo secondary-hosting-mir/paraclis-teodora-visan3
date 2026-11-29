@@ -1,0 +1,75 @@
+# Configurare Pages CMS (https://pagescms.org): panoul de administrare al site-ului.
+media:
+  input: img/articole
+  output: img/articole
+
+content:
+  - name: articole
+    label: Articole
+    type: collection
+    path: content/articole
+    format: json
+    filename: '{year}-{month}-{day}-{primary}.json'
+    view:
+      fields: [titlu, data]
+      primary: titlu
+      sort: [data, titlu]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: titlu
+        label: Titlul articolului
+        type: string
+        required: true
+      - name: data
+        label: Data
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: rezumat
+        label: Rezumat scurt (apare pe prima pagină)
+        type: text
+      - name: imagine
+        label: Fotografia principală
+        type: image
+      - name: continut
+        label: Textul articolului
+        type: rich-text
+        options:
+          format: html
+      - name: galerie
+        label: Alte fotografii (opțional)
+        type: image
+        options:
+          multiple: { max: 20 }
+
+  - name: anunturi
+    label: Anunțuri
+    type: collection
+    path: content/anunturi
+    format: json
+    filename: '{year}-{month}-{day}-{primary}.json'
+    view:
+      fields: [titlu, data, important]
+      primary: titlu
+      sort: [data, titlu]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: titlu
+        label: Titlul anunțului
+        type: string
+        required: true
+      - name: data
+        label: Data evenimentului
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: text
+        label: Textul anunțului
+        type: text
+      - name: important
+        label: Anunț important (apare mare, primul)
+        type: boolean
