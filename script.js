@@ -12,6 +12,22 @@ fetch("data/anunturi.json", { cache: "no-cache" })
   .then(r => (r.ok ? r.json() : []))
   .catch(() => [])
   .then(anunturi => {
+    // Banda din capul paginii: anunțul important care urmează, altfel cel mai apropiat anunț viitor.
+    const azi = new Date().toISOString().slice(0, 10);
+    const viitoare = anunturi.filter(a => a.data && a.data >= azi).sort((a, b) => a.data.localeCompare(b.data));
+    const banda = viitoare.find(a => a.important) || viitoare[0];
+    const hero = document.getElementById("hero-notice");
+    if (banda && hero) {
+      const zile = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
+      const [y, m, d] = banda.data.split("-").map(Number);
+      const zi = zile[new Date(y, m - 1, d).getDay()];
+      hero.textContent = `✦ ${zi}, `;
+      const b = document.createElement("strong");
+      b.textContent = formatData(banda.data);
+      hero.append(b, ` – ${banda.titlu}`);
+      hero.hidden = false;
+    }
+
     // Anunțurile al căror eveniment a trecut de mai mult de o săptămână nu mai sunt afișate.
     const prag = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     const vizibile = anunturi.filter(a => !a.data || a.data >= prag || a.important);
