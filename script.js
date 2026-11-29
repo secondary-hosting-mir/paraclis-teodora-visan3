@@ -59,7 +59,10 @@ if (artBox) {
       articole.slice(0, 6).forEach(a => {
         const el = document.createElement("a");
         el.className = "artcard reveal visible";
-        el.href = `articol.html?id=${encodeURIComponent(a.id)}`;
+        // Pe site-ul publicat există pagini statice (bune pentru Google); local se folosește articol.html.
+        el.href = location.hostname === "localhost" || location.protocol === "file:"
+          ? `articol.html?id=${encodeURIComponent(a.id)}`
+          : `articole/${encodeURIComponent(a.id)}.html`;
         if (a.imagine) {
           const img = document.createElement("img");
           img.src = a.imagine; img.alt = ""; img.loading = "lazy";

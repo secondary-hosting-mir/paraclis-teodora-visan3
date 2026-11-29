@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Articol – Paraclisul „Sfânta Cuvioasă Teodora de la Sihla” – Vișan III</title>
+  <meta name="robots" content="noindex, follow">
+  <script>
+    // Pe site-ul publicat fiecare articol are pagina lui statică: /articole/<id>.html
+    (function () {
+      var id = new URLSearchParams(location.search).get("id");
+      if (id && location.protocol.indexOf("http") === 0 && location.hostname !== "localhost") {
+        location.replace("articole/" + encodeURIComponent(id) + ".html");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">

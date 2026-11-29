@@ -60,3 +60,119 @@ await mkdir(join(OUT, "data"), { recursive: true });
 await writeFile(join(OUT, "data", "articole.json"), JSON.stringify(articole, null, 2) + "\n");
 await writeFile(join(OUT, "data", "anunturi.json"), JSON.stringify(anunturi, null, 2) + "\n");
 console.log(`Articole: ${articole.length}, anunțuri: ${anunturi.length}`);
+
+// ---------- SEO: doar la publicare (când se dă un folder de ieșire) ----------
+if (process.argv[2]) {
+  const SITE = "https://sfteodoravisan.ro";
+  const azi = new Date().toISOString().slice(0, 10);
+  const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const plain = (html = "") => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const luni = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
+  const fmt = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return d && m && y ? `${d} ${luni[m - 1]} ${y}` : ""; };
+  const abs = (p) => (p ? `${SITE}/${rel(p)}` : `${SITE}/img/istoric/g10.jpg`);
+
+  // 1) O pagină HTML statică pentru fiecare articol (Google le indexează mai sigur decât conținutul încărcat prin script).
+  await mkdir(join(OUT, "articole"), { recursive: true });
+  for (const a of articole) {
+    const desc = (a.rezumat || plain(a.continut)).slice(0, 160);
+    const url = `${SITE}/articole/${a.id}.html`;
+    const body = a.continut.replace(/(src|href)=(["'])(?!https?:|\/\/|#|mailto:|tel:)/gi, "$1=$2../");
+    const ld = {
+      "@context": "https://schema.org", "@type": "Article", headline: a.titlu, datePublished: a.data || undefined,
+      image: [abs(a.imagine)], description: desc, mainEntityOfPage: url,
+      author: { "@type": "Organization", name: "Parohia „Sfânta Cuvioasă Teodora de la Sihla” Vișan III", url: SITE + "/" },
+      publisher: { "@id": `${SITE}/#parohie` },
+    };
+    const gal = a.galerie.length
+      ? `<div class="gallery article__gallery">${a.galerie.map((g) => `<a href="../${esc(g)}"><img src="../${esc(g)}" alt="${esc(a.titlu)}" loading="lazy"></a>`).join("")}</div>`
+      : "";
+    const html = `<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(a.titlu)} – Paraclisul Sf. Teodora de la Sihla, Vișan III, Iași</title>
+  <meta name="description" content="${esc(desc)}">
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:title" content="${esc(a.titlu)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${abs(a.imagine)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${JSON.stringify(ld)}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="icon" type="image/svg+xml" href="../img/cruce-moldoveneasca.svg">
+</head>
+<body>
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a href="../index.html" class="brand">
+      <img class="brand__cross" src="../img/cruce-moldoveneasca.svg" alt="" aria-hidden="true">
+      <span>Sf. Teodora de la Sihla<small>Paraclisul Vișan III · Bârnova</small></span>
+    </a>
+    <nav class="nav__links nav__links--static"><a href="../index.html#articole">← Toate articolele</a></nav>
+  </div>
+</header>
+<main class="section article-page">
+  <article class="wrap article">
+    <time class="article__date" datetime="${esc(a.data)}">${fmt(a.data)}</time>
+    <h1>${esc(a.titlu)}</h1>
+    ${a.imagine ? `<img class="article__cover" src="../${esc(a.imagine)}" alt="${esc(a.titlu)}">` : ""}
+    <div class="article__body">${body}</div>
+    ${gal}
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>Parohia „Sfânta Cuvioasă Teodora de la Sihla” Vișan III · Str. Regina Maria nr. 107A, Vișan, Bârnova, jud. Iași</p>
+    <p class="footer__small"><a href="../index.html">Pagina principală</a> · <a href="https://www.facebook.com/profile.php?id=61573482935109" target="_blank" rel="noopener">Facebook</a></p>
+  </div>
+</footer>
+<div class="lightbox" hidden>
+  <button class="lightbox__close" aria-label="Închide">×</button>
+  <button class="lightbox__nav lightbox__prev" aria-label="Anterioara">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lightbox__nav lightbox__next" aria-label="Următoarea">›</button>
+</div>
+<script src="../articol-static.js"></script>
+</body>
+</html>
+`;
+    await writeFile(join(OUT, "articole", `${a.id}.html`), html);
+  }
+
+  // 2) Evenimentele viitoare (din anunțuri) în datele structurate ale paginii principale.
+  const idx = join(OUT, "index.html");
+  let page = await readFile(idx, "utf8");
+  page = page.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (m, open, json, close) => {
+    const data = JSON.parse(json);
+    data.event = anunturi.filter((a) => a.data && a.data >= azi).map((a) => ({
+      "@type": "Event", name: a.titlu, startDate: a.data, description: a.text || a.titlu,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@id": `${SITE}/#parohie` }, organizer: { "@id": `${SITE}/#parohie` },
+      image: `${SITE}/img/istoric/acum1.jpg`,
+    }));
+    return open + "\n" + JSON.stringify(data, null, 2) + "\n" + close;
+  });
+  await writeFile(idx, page);
+
+  // 3) sitemap.xml și robots.txt
+  const urls = [
+    { loc: `${SITE}/`, lastmod: azi, prio: "1.0" },
+    { loc: `${SITE}/formular-230.html`, prio: "0.5" },
+    ...articole.map((a) => ({ loc: `${SITE}/articole/${a.id}.html`, lastmod: a.data, prio: "0.7" })),
+  ];
+  await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<priority>${u.prio}</priority></url>`).join("\n")}
+</urlset>
+`);
+  await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  console.log(`SEO: ${articole.length} pagini de articol, sitemap cu ${urls.length} adrese.`);
+}
