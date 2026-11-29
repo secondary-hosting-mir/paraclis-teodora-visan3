@@ -42,7 +42,8 @@ jobs:
           git add data img/fb
           if ! git diff --cached --quiet; then
             git commit -m "Sincronizare postări Facebook"
-            git push
+            # Un editor poate salva în panou chiar în timpul rulării; preluăm întâi modificările lui.
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi
 
       - name: Pregătește fișierele site-ului
@@ -55,5 +56,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      # GitHub uneori nu găsește imediat pachetul încărcat; reîncercăm automat.
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - id: deployment
+        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
